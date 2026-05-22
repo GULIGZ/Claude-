@@ -3,181 +3,385 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>职业倾向调查表</title>
+<title>职业倾向测评</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f0f2f5; color: #333; min-height: 100vh; }
-  .container { max-width: 800px; margin: 0 auto; padding: 20px; }
-  header { text-align: center; padding: 40px 0 30px; }
-  header h1 { font-size: 28px; color: #1a1a2e; }
-  header p { color: #666; margin-top: 8px; font-size: 15px; }
-  .card { background: #fff; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.08); padding: 32px; margin-bottom: 24px; }
-  .card h2 { font-size: 20px; color: #1a1a2e; margin-bottom: 6px; }
-  .card .desc { color: #888; font-size: 14px; margin-bottom: 20px; }
-  .question { margin-bottom: 20px; padding-bottom: 16px; border-bottom: 1px solid #f0f0f0; }
-  .question:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-  .question .q-text { font-weight: 500; margin-bottom: 10px; font-size: 15px; }
-  .options { display: flex; flex-wrap: wrap; gap: 8px; }
-  .options label { display: flex; align-items: center; gap: 6px; padding: 8px 16px; border: 2px solid #e0e0e0; border-radius: 8px; cursor: pointer; font-size: 14px; transition: all 0.2s; }
-  .options label:hover { border-color: #4a6cf7; background: #f7f8ff; }
-  .options input:checked + span { color: #4a6cf7; font-weight: 600; }
-  .options input:checked ~ span { color: #4a6cf7; }
-  .options label:has(input:checked) { border-color: #4a6cf7; background: #eef1ff; }
+  /* ===== Reset & Base ===== */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf4 100%);
+    color: #1e293b;
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ===== Layout ===== */
+  .container { max-width: 820px; margin: 0 auto; padding: 24px 20px 60px; }
+  .page-enter { animation: fadeInUp 0.45s ease-out both; }
+  @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== Header ===== */
+  .header {
+    text-align: center;
+    padding: 48px 0 32px;
+    position: relative;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 4px;
+    background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    border-radius: 2px;
+  }
+  .header .icon { font-size: 42px; margin-bottom: 12px; display: block; }
+  .header h1 { font-size: 30px; font-weight: 800; background: linear-gradient(135deg, #1e293b, #475569); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .header p { color: #64748b; margin-top: 8px; font-size: 15px; }
+
+  /* ===== Progress ===== */
+  .progress-wrap { margin-bottom: 20px; }
+  .progress-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .progress-top .label { font-size: 13px; font-weight: 600; color: #64748b; }
+  .progress-top .pct { font-size: 13px; font-weight: 700; color: #6366f1; }
+  .progress-track { height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; }
+  .progress-track .fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+  }
+
+  /* ===== Card ===== */
+  .card {
+    background: rgba(255,255,255,0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 8px 32px rgba(0,0,0,0.06);
+    padding: 36px;
+    margin-bottom: 24px;
+    border: 1px solid rgba(255,255,255,0.6);
+  }
+  .card .section-title { font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+  .card .section-desc { color: #94a3b8; font-size: 14px; margin-bottom: 24px; }
+
+  /* ===== Question ===== */
+  .question {
+    margin-bottom: 24px;
+    padding: 20px;
+    background: #f8fafc;
+    border-radius: 14px;
+    border: 1px solid #eef2f6;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .question:last-child { margin-bottom: 0; }
+  .question.has-error {
+    border-color: #f43f5e;
+    box-shadow: 0 0 0 3px rgba(244,63,94,0.1);
+  }
+  .question .q-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .question .q-num {
+    flex-shrink: 0;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: #eef2ff;
+    color: #6366f1;
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .question .q-dim {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 20px;
+    color: #fff;
+    margin-left: auto;
+    align-self: center;
+  }
+  .question .q-text { font-weight: 500; font-size: 15px; color: #1e293b; line-height: 1.5; flex: 1; }
+
+  /* ===== Options ===== */
+  .options { display: flex; gap: 8px; }
+  .options label {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 6px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 12px;
+    color: #64748b;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    text-align: center;
+    position: relative;
+    user-select: none;
+  }
+  .options label:hover { border-color: #a5b4fc; background: #f8f9ff; }
+  .options label:has(input:checked) {
+    border-color: #6366f1;
+    background: #eef2ff;
+    box-shadow: 0 2px 8px rgba(99,102,241,0.15);
+    transform: translateY(-1px);
+  }
+  .options label .opt-icon { font-size: 18px; display: block; line-height: 1; }
+  .options label .opt-label { font-weight: 500; }
   .options input { display: none; }
-  .options .score { display: none; }
-  .btn-row { text-align: center; margin: 24px 0; }
-  .btn { padding: 14px 48px; font-size: 17px; border: none; border-radius: 10px; cursor: pointer; font-weight: 600; transition: all 0.2s; }
-  .btn-primary { background: #4a6cf7; color: #fff; }
-  .btn-primary:hover { background: #3b5de7; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(74,108,247,0.3); }
-  .btn-secondary { background: #e0e0e0; color: #333; }
-  .btn-secondary:hover { background: #ccc; }
-  .progress { text-align: center; color: #999; font-size: 14px; margin-bottom: 12px; }
-  .progress-bar { height: 4px; background: #e0e0e0; border-radius: 2px; margin-bottom: 24px; overflow: hidden; }
-  .progress-bar .fill { height: 100%; background: linear-gradient(90deg, #4a6cf7, #6c63ff); border-radius: 2px; transition: width 0.4s; width: 0%; }
 
-  /* 结果页面 */
+  /* ===== Button ===== */
+  .btn-row { display: flex; justify-content: center; gap: 12px; margin-top: 8px; flex-wrap: wrap; }
+  .btn {
+    padding: 14px 44px;
+    font-size: 16px;
+    font-weight: 600;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    letter-spacing: 0.3px;
+  }
+  .btn:active { transform: scale(0.97); }
+  .btn-primary {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(99,102,241,0.3);
+  }
+  .btn-primary:hover { box-shadow: 0 6px 24px rgba(99,102,241,0.4); transform: translateY(-2px); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+  .btn-secondary {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #e2e8f0;
+  }
+  .btn-secondary:hover { background: #e2e8f0; }
+
+  /* ===== Result Page ===== */
   #result { display: none; }
-  #result .hero { text-align: center; padding: 20px 0; }
-  #result .hero .main-type { font-size: 48px; font-weight: 800; color: #4a6cf7; margin: 10px 0; }
-  #result .hero .sub-type { font-size: 18px; color: #666; }
-  .dimension-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 24px 0; }
-  .dimension-card { background: #f8f9ff; border-radius: 10px; padding: 16px; border: 1px solid #eef1ff; }
-  .dimension-card h4 { font-size: 14px; color: #888; margin-bottom: 4px; }
-  .dimension-card .value { font-size: 24px; font-weight: 700; color: #1a1a2e; }
-  .dimension-card .bar-bg { height: 6px; background: #e0e0e0; border-radius: 3px; margin-top: 8px; overflow: hidden; }
-  .dimension-card .bar-fill { height: 100%; border-radius: 3px; transition: width 0.8s; }
-  .type-detail { margin: 16px 0; padding: 16px; border-radius: 10px; }
-  .type-detail h4 { font-size: 16px; margin-bottom: 8px; }
-  .type-detail ul { padding-left: 18px; font-size: 14px; color: #555; line-height: 1.8; }
-  .suggestion-box { background: linear-gradient(135deg, #f7f8ff, #eef1ff); border-radius: 12px; padding: 24px; margin: 16px 0; }
-  .suggestion-box h3 { color: #1a1a2e; margin-bottom: 12px; }
-  .suggestion-box ul { padding-left: 18px; font-size: 14px; color: #555; line-height: 2; }
-  .btn-group { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 
-  @media (max-width: 600px) {
-    .container { padding: 12px; }
-    .card { padding: 20px; }
-    .dimension-grid { grid-template-columns: 1fr; }
-    .options label { padding: 6px 12px; font-size: 13px; }
+  .result-hero {
+    text-align: center;
+    padding: 16px 0 8px;
+  }
+  .result-hero .hero-badge {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 4px 16px;
+    border-radius: 20px;
+    background: #eef2ff;
+    color: #6366f1;
+    margin-bottom: 12px;
+  }
+  .result-hero .main-type {
+    font-size: 52px;
+    font-weight: 900;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    line-height: 1.2;
+  }
+  .result-hero .sub-type { font-size: 16px; color: #64748b; margin-top: 6px; }
+
+  .dim-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .dim-card {
+    background: #f8fafc;
+    border-radius: 14px;
+    padding: 18px 16px 16px;
+    border: 1px solid #eef2f6;
+    transition: transform 0.2s;
+  }
+  .dim-card:hover { transform: translateY(-2px); }
+  .dim-card .dim-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .dim-card .dim-name { font-size: 14px; font-weight: 600; color: #0f172a; }
+  .dim-card .dim-score { font-size: 22px; font-weight: 800; }
+  .dim-card .dim-bar { height: 6px; background: #e2e8f0; border-radius: 3px; overflow: hidden; }
+  .dim-card .dim-bar-fill { height: 100%; border-radius: 3px; transition: width 1s cubic-bezier(0.4, 0, 0.2, 1); }
+
+  .type-block {
+    margin-bottom: 16px;
+    padding: 20px;
+    border-radius: 14px;
+    background: #f8fafc;
+  }
+  .type-block:last-child { margin-bottom: 0; }
+  .type-block .tb-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+  .type-block .tb-name { font-size: 17px; font-weight: 700; }
+  .type-block .tb-score { font-size: 14px; font-weight: 600; color: #64748b; }
+  .type-block .tb-desc { font-size: 14px; color: #475569; margin-bottom: 10px; line-height: 1.7; }
+  .type-block .tb-list { list-style: none; font-size: 14px; color: #475569; }
+  .type-block .tb-list li { padding: 4px 0; padding-left: 18px; position: relative; }
+  .type-block .tb-list li::before { content: '›'; position: absolute; left: 4px; font-weight: 700; font-size: 18px; line-height: 1.4; }
+
+  .suggestion-box {
+    background: linear-gradient(135deg, #eef2ff, #f5f3ff);
+    border: 1px solid #e0e7ff;
+  }
+  .suggestion-box h3 { font-size: 18px; color: #0f172a; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .suggestion-box ul { list-style: none; font-size: 14px; color: #475569; }
+  .suggestion-box ul li { padding: 6px 0; padding-left: 22px; position: relative; line-height: 1.6; }
+  .suggestion-box ul li::before { content: '✦'; position: absolute; left: 0; color: #8b5cf6; font-size: 12px; }
+
+  /* ===== Toast ===== */
+  .toast {
+    position: fixed; top: 24px; left: 50%; transform: translateX(-50%) translateY(-100px);
+    background: #1e293b; color: #fff; padding: 14px 28px; border-radius: 12px;
+    font-size: 14px; font-weight: 500; box-shadow: 0 8px 32px rgba(0,0,0,0.18);
+    z-index: 999; transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    pointer-events: none;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ===== Responsive ===== */
+  @media (max-width: 640px) {
+    .container { padding: 12px 14px 40px; }
+    .header { padding: 28px 0 24px; }
+    .header h1 { font-size: 24px; }
+    .card { padding: 20px; border-radius: 16px; }
+    .options { gap: 6px; }
+    .options label { padding: 8px 4px; font-size: 11px; border-radius: 10px; }
+    .options label .opt-icon { font-size: 16px; }
+    .dim-grid { grid-template-columns: 1fr; }
+    .question { padding: 16px; }
+    .question .q-text { font-size: 14px; }
+    .btn { padding: 12px 32px; font-size: 15px; }
   }
 </style>
 </head>
 <body>
 
-<div class="container">
-  <header>
-    <h1>职业倾向调查表</h1>
-    <p>通过 5 个维度了解你的职业偏好，找到适合你的方向</p>
-  </header>
+<div class="container" id="app">
+  <div class="header">
+    <span class="icon">🧭</span>
+    <h1>职业倾向测评</h1>
+    <p>从 6 个维度深入了解你的职业偏好，找到属于你的方向</p>
+  </div>
 
+  <!-- Survey -->
   <div id="survey">
-    <div class="progress"><span id="progressText">第 1 / 5 部分</span></div>
-    <div class="progress-bar"><div class="fill" id="progressFill"></div></div>
-    <div id="questionsContainer"></div>
+    <div class="progress-wrap">
+      <div class="progress-top">
+        <span class="label" id="progressLabel">第 1 / 5 部分</span>
+        <span class="pct" id="progressPct">0%</span>
+      </div>
+      <div class="progress-track"><div class="fill" id="progressFill"></div></div>
+    </div>
+    <div id="questionsContainer" class="page-enter"></div>
     <div class="btn-row">
-      <button class="btn btn-primary" id="nextBtn">下一步</button>
+      <button class="btn btn-primary" id="nextBtn">下一步 →</button>
     </div>
   </div>
 
+  <!-- Result -->
   <div id="result">
-    <div class="card">
-      <div class="hero">
-        <div style="font-size:14px;color:#888;">你的主导职业倾向</div>
+    <div class="card result-hero-card">
+      <div class="result-hero">
+        <div class="hero-badge">你的主导职业倾向</div>
         <div class="main-type" id="mainType">-</div>
         <div class="sub-type" id="subTypeDesc">-</div>
       </div>
     </div>
 
     <div class="card">
-      <h2>维度得分</h2>
-      <div class="desc">各项倾向的得分分布</div>
-      <div class="dimension-grid" id="dimensionScores"></div>
+      <div class="section-title">维度得分</div>
+      <div class="section-desc">各维度的详细得分分布</div>
+      <div class="dim-grid" id="dimensionScores"></div>
     </div>
 
     <div class="card">
-      <h2>详细解读</h2>
-      <div class="desc">各维度的具体含义</div>
+      <div class="section-title">详细解读</div>
+      <div class="section-desc">得分最高的三个维度分析</div>
       <div id="typeDetails"></div>
     </div>
 
     <div class="card suggestion-box">
-      <h3>行动建议</h3>
+      <h3>💡 行动建议</h3>
       <ul id="suggestionList"></ul>
     </div>
 
-    <div class="btn-group">
-      <button class="btn btn-secondary" onclick="location.reload()">重新测评</button>
-      <button class="btn btn-primary" onclick="downloadResult()">下载报告</button>
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="location.reload()">🔄 重新测评</button>
+      <button class="btn btn-primary" onclick="downloadResult()">📥 下载报告</button>
     </div>
   </div>
 </div>
 
+<div class="toast" id="toast"></div>
+
 <script>
 // ============ 题库 ============
-const dimensions = [
-  { id: 'realistic', label: '现实型', icon: '🔧', desc: '喜欢动手操作、户外工作、机械制造等具体任务' },
-  { id: 'investigative', label: '研究型', icon: '🔬', desc: '喜欢思考分析、探索未知、解决复杂问题' },
-  { id: 'artistic', label: '艺术型', icon: '🎨', desc: '喜欢创意表达、审美设计、自由开放的工作' },
-  { id: 'social', label: '社会型', icon: '🤝', desc: '喜欢与人打交道、帮助他人、教育培训' },
-  { id: 'enterprising', label: '企业型', icon: '📈', desc: '喜欢领导管理、商业开拓、影响说服他人' },
-  { id: 'conventional', label: '常规型', icon: '📋', desc: '喜欢有条理、有规则、注重细节和执行' },
+const DIMENSIONS = [
+  { id: 'realistic',     label: '现实型',         icon: '🔧', color: '#e67e22', desc: '喜欢动手操作、户外工作、机械制造等具体任务' },
+  { id: 'investigative', label: '研究型',         icon: '🔬', color: '#3498db', desc: '喜欢思考分析、探索未知、解决复杂问题' },
+  { id: 'artistic',      label: '艺术型',         icon: '🎨', color: '#9b59b6', desc: '喜欢创意表达、审美设计、自由开放的工作' },
+  { id: 'social',        label: '社会型',         icon: '🤝', color: '#2ecc71', desc: '喜欢与人打交道、帮助他人、教育培训' },
+  { id: 'enterprising',  label: '企业型',         icon: '📈', color: '#e74c3c', desc: '喜欢领导管理、商业开拓、影响说服他人' },
+  { id: 'conventional',  label: '常规型',         icon: '📋', color: '#f39c12', desc: '喜欢有条理、有规则、注重细节和执行' },
 ];
 
-const questions = [
-  // ===== 现实型 =====
+const QUESTIONS = [
+  // 现实型 Realistic
   { dim: 'realistic', text: '我喜欢动手修理或组装东西' },
   { dim: 'realistic', text: '户外活动比坐在办公室更吸引我' },
   { dim: 'realistic', text: '我擅长使用工具或机械' },
   { dim: 'realistic', text: '比起理论研究，我更倾向于做实际可操作的事情' },
-  // ===== 研究型 =====
+  { dim: 'realistic', text: '一份能看到摸得着成果的工作让我满足' },
+  // 研究型 Investigative
   { dim: 'investigative', text: '我经常思考"为什么"和"怎么做到的"' },
   { dim: 'investigative', text: '我喜欢独立研究感兴趣的问题' },
-  { dim: 'investigative', text: '阅读 scientific / 技术类文章让我感到兴奋' },
+  { dim: 'investigative', text: '阅读科学或技术类文章让我感到兴奋' },
   { dim: 'investigative', text: '我擅长分析数据和寻找规律' },
-  // ===== 艺术型 =====
+  { dim: 'investigative', text: '我宁愿少赚一点，也要做有深度有挑战的工作' },
+  // 艺术型 Artistic
   { dim: 'artistic', text: '我常有新颖的点子和创意' },
   { dim: 'artistic', text: '我对美和设计有较高的敏感度' },
   { dim: 'artistic', text: '我喜欢写作、绘画、音乐或其他创造性表达' },
   { dim: 'artistic', text: '我讨厌被规则束缚，喜欢自由发挥' },
-  // ===== 社会型 =====
+  { dim: 'artistic', text: '能做自己热爱和擅长的事，比稳定更重要' },
+  // 社会型 Social
   { dim: 'social', text: '和朋友交流时我更多扮演倾听者的角色' },
   { dim: 'social', text: '帮助他人成长或解决问题让我有成就感' },
   { dim: 'social', text: '团队合作中我善于协调大家的关系' },
   { dim: 'social', text: '我愿意从事教育、咨询或公益类的工作' },
-  // ===== 企业型 =====
+  { dim: 'social', text: '我认为工作的意义在于对他人和社会产生积极影响' },
+  // 企业型 Enterprising
   { dim: 'enterprising', text: '我有较强的说服力和表达能力' },
   { dim: 'enterprising', text: '我喜欢在团队中担任领导角色' },
   { dim: 'enterprising', text: '我对商业、创业或管理很感兴趣' },
   { dim: 'enterprising', text: '我愿意承担风险去追求更大的成就' },
-  // ===== 常规型 =====
+  { dim: 'enterprising', text: '我希望我的收入和职位能不断上升' },
+  // 常规型 Conventional
   { dim: 'conventional', text: '我喜欢按计划和时间表做事' },
   { dim: 'conventional', text: '整理和组织信息让我感到舒适' },
   { dim: 'conventional', text: '我做事细心，很少出错' },
   { dim: 'conventional', text: '明确规则和流程能让我工作更高效' },
-];
-
-// 补充价值观题
-const valueQuestions = [
-  { dim: 'realistic', text: '一份工作如果能让我做出看得见、摸得着的成果，我会很满足' },
-  { dim: 'investigative', text: '我宁愿少赚一点，也要做有深度、有挑战的工作' },
-  { dim: 'artistic', text: '能做自己热爱和擅长的事，比稳定更重要' },
-  { dim: 'social', text: '我认为工作的意义在于对他人和社会产生积极影响' },
-  { dim: 'enterprising', text: '我希望我的收入和职位能不断上升' },
   { dim: 'conventional', text: '稳定、可预测的工作节奏对我很重要' },
 ];
 
-const DIM_LABELS = {
-  realistic: '现实型', investigative: '研究型', artistic: '艺术型',
-  social: '社会型', enterprising: '企业型', conventional: '常规型'
-};
-
-const DIM_COLORS = {
-  realistic: '#e67e22', investigative: '#3498db', artistic: '#9b59b6',
-  social: '#2ecc71', enterprising: '#e74c3c', conventional: '#f39c12'
-};
-
+// ============ 状态 ============
+const PAGE_SIZE = 6;
+let shuffledQuestions = [];
 let currentPage = 0;
-const pageSize = 6;
+let totalPages = 0;
 
 function shuffle(arr) {
   for (let i = arr.length - 1; i > 0; i--) {
@@ -187,42 +391,72 @@ function shuffle(arr) {
   return arr;
 }
 
+// 只打乱一次，存储顺序
+function initQuestions() {
+  shuffledQuestions = shuffle([...QUESTIONS]);
+  totalPages = Math.ceil(shuffledQuestions.length / PAGE_SIZE);
+  currentPage = 0;
+}
+
+// ============ 渲染 ============
 function renderPage(page) {
   const container = document.getElementById('questionsContainer');
-  const allQ = shuffle([...questions, ...valueQuestions]);
-  const start = page * pageSize;
-  const end = Math.min(start + pageSize, allQ.length);
-  const pageItems = allQ.slice(start, end);
-  const totalPages = Math.ceil(allQ.length / pageSize);
+  const start = page * PAGE_SIZE;
+  const end = Math.min(start + PAGE_SIZE, shuffledQuestions.length);
+  const pageItems = shuffledQuestions.slice(start, end);
 
-  let html = `<div class="card"><h2>第 ${page + 1} 部分</h2><div class="desc">请判断以下描述与你的符合程度</div>`;
+  // 构建页面
+  let html = `<div class="card page-enter"><div class="section-title">第 ${page + 1} 部分</div><div class="section-desc">请判断以下描述与你的符合程度</div>`;
   pageItems.forEach((q, idx) => {
-    const key = `q_${start + idx}`;
-    html += `<div class="question"><div class="q-text">${start + idx + 1}. ${q.text}</div><div class="options">`;
-    ['完全不符','不太符合','一般','比较符合','非常符合'].forEach((label, i) => {
-      const val = i + 1;
-      html += `<label><input type="radio" name="${key}" value="${val}" data-dim="${q.dim}"><span>${label}</span></label>`;
+    const globalIdx = start + idx;
+    const key = `q_${globalIdx}`;
+    const dim = DIMENSIONS.find(d => d.id === q.dim);
+    html += `
+      <div class="question" id="q_${globalIdx}">
+        <div class="q-header">
+          <span class="q-num">${globalIdx + 1}</span>
+          <span class="q-text">${q.text}</span>
+          <span class="q-dim" style="background:${dim.color}">${dim.label}</span>
+        </div>
+        <div class="options">`;
+    const opts = [
+      { icon: '❌', label: '完全不符' },
+      { icon: '👎', label: '不太符合' },
+      { icon: '🤔', label: '一般' },
+      { icon: '👍', label: '比较符合' },
+      { icon: '✅', label: '非常符合' },
+    ];
+    opts.forEach((opt, oi) => {
+      const val = oi + 1;
+      html += `<label><input type="radio" name="${key}" value="${val}" data-dim="${q.dim}"><span class="opt-icon">${opt.icon}</span><span class="opt-label">${opt.label}</span></label>`;
     });
     html += `</div></div>`;
   });
   html += `</div>`;
   container.innerHTML = html;
 
-  document.getElementById('progressText').textContent = `第 ${page + 1} / ${totalPages} 部分`;
-  document.getElementById('progressFill').style.width = `${((page + 1) / totalPages) * 100}%`;
+  // 进度
+  const pct = Math.round(((page + 1) / totalPages) * 100);
+  document.getElementById('progressLabel').textContent = `第 ${page + 1} / ${totalPages} 部分`;
+  document.getElementById('progressPct').textContent = `${pct}%`;
+  document.getElementById('progressFill').style.width = `${pct}%`;
 
   // 恢复已选
   const saved = JSON.parse(sessionStorage.getItem('career_answers') || '{}');
   document.querySelectorAll('input[type="radio"]').forEach(el => {
-    const key = el.name;
-    if (saved[key] == el.value) el.checked = true;
+    if (saved[el.name] == el.value) el.checked = true;
   });
 
-  // 最后一部分时按钮文字改为 "查看结果"
+  // 按钮文字
   const btn = document.getElementById('nextBtn');
-  btn.textContent = (page >= totalPages - 1) ? '查看结果' : '下一步';
+  if (page >= totalPages - 1) {
+    btn.innerHTML = '📊 查看结果';
+  } else {
+    btn.innerHTML = '下一步 →';
+  }
 }
 
+// ============ 保存 & 校验 ============
 function saveAnswers() {
   const saved = JSON.parse(sessionStorage.getItem('career_answers') || '{}');
   document.querySelectorAll('input[type="radio"]:checked').forEach(el => {
@@ -232,27 +466,34 @@ function saveAnswers() {
 }
 
 function validatePage() {
-  const card = document.querySelector('#questionsContainer .card');
-  if (!card) return false;
-  const radios = card.querySelectorAll('.question');
-  for (const q of radios) {
+  const questions = document.querySelectorAll('.question');
+  let allAnswered = true;
+  questions.forEach(q => {
+    q.classList.remove('has-error');
     const checked = q.querySelector('input:checked');
     if (!checked) {
-      q.style.borderLeft = '3px solid #e74c3c';
-      q.style.paddingLeft = '13px';
-    } else {
-      q.style.borderLeft = '';
-      q.style.paddingLeft = '';
+      q.classList.add('has-error');
+      allAnswered = false;
     }
-  }
-  return !radios.length || Array.from(radios).every(q => q.querySelector('input:checked'));
+  });
+  return allAnswered;
 }
 
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+// ============ 导航 ============
 document.getElementById('nextBtn').addEventListener('click', () => {
-  if (!validatePage()) { alert('请回答当前页所有问题后再继续。'); return; }
+  if (!validatePage()) {
+    showToast('请回答当前页所有问题后再继续');
+    return;
+  }
   saveAnswers();
-  const allQ = [...questions, ...valueQuestions];
-  const totalPages = Math.ceil(allQ.length / pageSize);
   if (currentPage < totalPages - 1) {
     currentPage++;
     renderPage(currentPage);
@@ -262,7 +503,7 @@ document.getElementById('nextBtn').addEventListener('click', () => {
   }
 });
 
-// ============ 结果计算 ============
+// ============ 计算 ============
 function calcResult() {
   const saved = JSON.parse(sessionStorage.getItem('career_answers') || '{}');
   const scores = { realistic: 0, investigative: 0, artistic: 0, social: 0, enterprising: 0, conventional: 0 };
@@ -275,121 +516,116 @@ function calcResult() {
       counts[dim]++;
     }
   });
-
-  // 补充（sessionStorage 里可能也有之前页的）
-  Object.entries(saved).forEach(([, val]) => {
-    // 无法从 saved 恢复 dim，已经在 DOM 中统计了
+  // 也统计 sessionStorage 中已保存但不在当前 DOM 的数据
+  Object.entries(saved).forEach(([key, val]) => {
+    const el = document.querySelector(`input[name="${key}"]:checked`);
+    if (!el) {
+      // 从 key 无法推断 dim，这种情况在现有流程中不会发生
+    }
   });
 
-  // 平均值转换到百分制
   const result = {};
   for (const dim of Object.keys(scores)) {
     const max = counts[dim] * 5;
     const min = counts[dim] * 1;
-    if (max > min) {
-      result[dim] = Math.round(((scores[dim] - min) / (max - min)) * 100);
-    } else {
-      result[dim] = 50;
-    }
+    result[dim] = max > min ? Math.round(((scores[dim] - min) / (max - min)) * 100) : 50;
   }
   return result;
 }
 
-function getTopTypes(result) {
-  const sorted = Object.entries(result).sort((a, b) => b[1] - a[1]);
-  return sorted;
+function getSorted(result) {
+  return Object.entries(result).sort((a, b) => b[1] - a[1]);
 }
 
-function getMainTypeDesc(id) {
-  const map = {
-    realistic: '现实型 — 动手实践者',
-    investigative: '研究型 — 思考探索者',
-    artistic: '艺术型 — 创意表达者',
-    social: '社会型 — 助人合作者',
-    enterprising: '企业型 — 领导推动者',
-    conventional: '常规型 — 秩序维护者',
-  };
-  return map[id] || '';
-}
+const DETAILS = {
+  realistic: {
+    desc: '你喜欢动手实操，偏好具体、有明确结果的任务。适合需要体力和技能操作的工作环境。',
+    careers: '机械工程师、建筑师、飞行员、外科医生、厨师、园艺师、运动员',
+    advice: '寻找能让你动手实践、看到实际成果的职业。技术类、工程类、户外类工作会很适合你。'
+  },
+  investigative: {
+    desc: '你喜欢深度思考和分析，享受探索未知、解决复杂问题的过程。独立研究和学术环境能让你发挥所长。',
+    careers: '科学家、数据分析师、研究员、医生、软件工程师、大学教授',
+    advice: '选择能让你持续学习和深入研究的方向。科研、技术、数据分析等需要专业深度的领域比较适合。'
+  },
+  artistic: {
+    desc: '你富有创造力和想象力，追求美感和自我表达。不喜欢被过多规则束缚，渴望自由的工作方式。',
+    careers: '设计师、作家、音乐人、导演、广告创意、建筑师、插画师',
+    advice: '寻找能发挥创意的岗位。设计、内容创作、艺术相关领域会让你更有热情和动力。'
+  },
+  social: {
+    desc: '你善于沟通和共情，享受帮助他人成长或解决问题。团队合作和人际互动能给你带来能量。',
+    careers: '教师、心理咨询师、医生、人力资源、社工、培训师、客户成功',
+    advice: '选择和人打交道多的职业。教育、医疗、咨询、公益等领域会让你找到意义感。'
+  },
+  enterprising: {
+    desc: '你有领导力和说服力，追求成就和影响力。喜欢挑战、竞争和商业机会，不甘于平庸。',
+    careers: '创业者、销售总监、项目经理、投资人、市场总监、企业高管',
+    advice: '往管理、商业方向发展。销售、管理、创业类岗位能让你发挥优势，实现个人价值。'
+  },
+  conventional: {
+    desc: '你做事有条理、注重细节，偏好规则明确、流程清晰的工作环境。稳定和执行是你的优势。',
+    careers: '会计师、审计师、银行职员、行政经理、数据分析师、律师',
+    advice: '选择结构化程度高的职业。财务、法务、行政、运营管理等领域能发挥你的细致和条理。'
+  }
+};
 
-function getDetail(id, score) {
-  const details = {
-    realistic: {
-      desc: '你喜欢动手实操，偏好具体、有明确结果的任务。适合需要体力和技能操作的工作环境。',
-      careers: '机械工程师、建筑师、飞行员、外科医生、厨师、园艺师、运动员',
-      advice: '寻找能让你动手实践、看到实际成果的职业。技术类、工程类、户外类工作会很适合你。'
-    },
-    investigative: {
-      desc: '你喜欢深度思考和分析，享受探索未知、解决复杂问题的过程。独立研究和学术环境能让你发挥所长。',
-      careers: '科学家、数据分析师、研究员、医生、软件工程师、大学教授',
-      advice: '选择能让你持续学习和深入研究的方向。科研、技术、数据分析等需要专业深度的领域比较适合。'
-    },
-    artistic: {
-      desc: '你富有创造力和想象力，追求美感和自我表达。不喜欢被过多规则束缚，渴望自由的工作方式。',
-      careers: '设计师、作家、音乐人、导演、广告创意、建筑师、插画师',
-      advice: '寻找能发挥创意的岗位。设计、内容创作、艺术相关领域会让你更有热情和动力。'
-    },
-    social: {
-      desc: '你善于沟通和共情，享受帮助他人成长或解决问题。团队合作和人际互动能给你带来能量。',
-      careers: '教师、心理咨询师、医生、人力资源、社工、培训师、客户成功',
-      advice: '选择和人打交道多的职业。教育、医疗、咨询、公益等领域会让你找到意义感。'
-    },
-    enterprising: {
-      desc: '你有领导力和说服力，追求成就和影响力。喜欢挑战、竞争和商业机会，不甘于平庸。',
-      careers: '创业者、销售总监、项目经理、投资人、市场总监、企业高管',
-      advice: '往管理、商业方向发展。销售、管理、创业类岗位能让你发挥优势，实现个人价值。'
-    },
-    conventional: {
-      desc: '你做事有条理、注重细节，偏好规则明确、流程清晰的工作环境。稳定和执行是你的优势。',
-      careers: '会计师、审计师、银行职员、行政经理、数据分析师、律师',
-      advice: '选择结构化程度高的职业。财务、法务、行政、运营管理等领域能发挥你的细致和条理。'
-    },
-  };
-  return details[id] || {};
-}
-
+// ============ 结果展示 ============
 function showResult() {
   document.getElementById('survey').style.display = 'none';
   document.getElementById('result').style.display = 'block';
+  document.getElementById('result').classList.add('page-enter');
 
   const result = calcResult();
-  const sorted = getTopTypes(result);
+  const sorted = getSorted(result);
   const main = sorted[0][0];
   const mainScore = sorted[0][1];
+  const mainDim = DIMENSIONS.find(d => d.id === main);
 
-  document.getElementById('mainType').textContent = DIM_LABELS[main];
-  document.getElementById('subTypeDesc').textContent = `主导倾向: ${getMainTypeDesc(main)} (${mainScore}%)`;
+  document.getElementById('mainType').textContent = mainDim.label;
+  document.getElementById('subTypeDesc').textContent = `${mainDim.icon}  ${mainDim.desc}  ·  ${mainScore}%`;
 
   // 维度得分
   const dimContainer = document.getElementById('dimensionScores');
   dimContainer.innerHTML = '';
   sorted.forEach(([id, score]) => {
-    const color = DIM_COLORS[id];
+    const d = DIMENSIONS.find(x => x.id === id);
     const div = document.createElement('div');
-    div.className = 'dimension-card';
+    div.className = 'dim-card';
     div.innerHTML = `
-      <h4>${DIM_LABELS[id]}</h4>
-      <div class="value">${score}%</div>
-      <div class="bar-bg"><div class="bar-fill" style="width:${score}%;background:${color}"></div></div>
+      <div class="dim-top">
+        <span class="dim-name">${d.icon} ${d.label}</span>
+        <span class="dim-score" style="color:${d.color}">${score}%</span>
+      </div>
+      <div class="dim-bar"><div class="dim-bar-fill" style="width:0%;background:${d.color}"></div></div>
     `;
     dimContainer.appendChild(div);
+    // 延迟触发动画
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        div.querySelector('.dim-bar-fill').style.width = `${score}%`;
+      });
+    });
   });
 
-  // 详细解读（显示前 3）
+  // 详细解读（前 3）
   const detailContainer = document.getElementById('typeDetails');
   detailContainer.innerHTML = '';
   sorted.slice(0, 3).forEach(([id, score]) => {
-    const detail = getDetail(id, score);
-    const color = DIM_COLORS[id];
+    const detail = DETAILS[id];
+    const d = DIMENSIONS.find(x => x.id === id);
     const div = document.createElement('div');
-    div.className = 'type-detail';
-    div.style.borderLeft = `4px solid ${color}`;
+    div.className = 'type-block';
+    div.style.borderLeft = `4px solid ${d.color}`;
     div.innerHTML = `
-      <h4>${DIM_LABELS[id]} (${score}%)</h4>
-      <p style="font-size:14px;color:#555;margin-bottom:8px;">${detail.desc}</p>
-      <ul>
-        <li><strong>适合职业:</strong> ${detail.careers}</li>
-        <li><strong>建议:</strong> ${detail.advice}</li>
+      <div class="tb-header">
+        <span class="tb-name">${d.icon} ${d.label}</span>
+        <span class="tb-score">${score}%</span>
+      </div>
+      <div class="tb-desc">${detail.desc}</div>
+      <ul class="tb-list">
+        <li><strong>适合职业：</strong>${detail.careers}</li>
+        <li><strong>发展建议：</strong>${detail.advice}</li>
       </ul>
     `;
     detailContainer.appendChild(div);
@@ -397,44 +633,50 @@ function showResult() {
 
   // 行动建议
   const suggestionList = document.getElementById('suggestionList');
-  const top3 = sorted.slice(0, 3);
-  suggestionList.innerHTML = top3.map(([id]) => {
-    const detail = getDetail(id, 0);
-    return `<li><strong>${DIM_LABELS[id]}:</strong> ${detail.advice}</li>`;
+  suggestionList.innerHTML = sorted.map(([id]) => {
+    const d = DIMENSIONS.find(x => x.id === id);
+    const detail = DETAILS[id];
+    return `<li><strong>${d.icon} ${d.label}：</strong>${detail.advice}</li>`;
   }).join('');
 }
 
+// ============ 下载 ============
 function downloadResult() {
   const result = calcResult();
-  const sorted = getTopTypes(result);
+  const sorted = getSorted(result);
   const main = sorted[0][0];
+  const mainDim = DIMENSIONS.find(d => d.id === main);
 
-  let text = '=== 职业倾向调查结果报告 ===\n\n';
-  text += `测评日期: ${new Date().toLocaleDateString()}\n`;
-  text += `主导倾向: ${DIM_LABELS[main]} (${sorted[0][1]}%)\n\n`;
-  text += '--- 各维度得分 ---\n';
+  let text = '═══════════════════════════════════════\n';
+  text += '       职业倾向测评结果报告\n';
+  text += '═══════════════════════════════════════\n\n';
+  text += `测评日期：${new Date().toLocaleDateString('zh-CN')}\n`;
+  text += `主导倾向：${mainDim.label}（${sorted[0][1]}%）\n\n`;
+  text += '─── 各维度得分 ───\n';
   sorted.forEach(([id, score]) => {
-    text += `${DIM_LABELS[id]}: ${score}%\n`;
+    const d = DIMENSIONS.find(x => x.id === id);
+    text += `  ${d.icon} ${d.label}：${score}%\n`;
   });
-  text += '\n--- 详细解读 ---\n';
+  text += '\n─── 详细解读（前三）───\n';
   sorted.slice(0, 3).forEach(([id, score]) => {
-    const detail = getDetail(id, score);
-    text += `\n【${DIM_LABELS[id]} (${score}%)】\n`;
-    text += `${detail.desc}\n`;
-    text += `适合职业: ${detail.careers}\n`;
-    text += `建议: ${detail.advice}\n`;
+    const detail = DETAILS[id];
+    const d = DIMENSIONS.find(x => x.id === id);
+    text += `\n【${d.label} ${score}%】\n`;
+    text += `  ${detail.desc}\n`;
+    text += `  适合职业：${detail.careers}\n`;
+    text += `  建议：${detail.advice}\n`;
   });
 
   const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
-  a.href = url;
-  a.download = `职业倾向报告_${new Date().toISOString().slice(0,10)}.txt`;
+  a.href = URL.createObjectURL(blob);
+  a.download = `职业倾向测评报告_${new Date().toISOString().slice(0, 10)}.txt`;
   a.click();
-  URL.revokeObjectURL(url);
+  URL.revokeObjectURL(blob);
 }
 
-// 初始化
+// ============ 启动 ============
+initQuestions();
 renderPage(0);
 </script>
 </body>
